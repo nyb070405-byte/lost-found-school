@@ -1,0 +1,2965 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lost & Found - 학교 분실물 매칭 서비스</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* -----------------------------------------
+       1. CSS Variables & Design Tokens
+    ----------------------------------------- */
+    :root {
+      --font-main: 'Inter', 'Noto Sans KR', sans-serif;
+      
+      /* Light Theme Colors */
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #f1f5f9;
+      --glass-bg: rgba(255, 255, 255, 0.75);
+      --glass-border: rgba(226, 232, 240, 0.8);
+      
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      
+      --color-primary: #3b82f6;
+      --color-primary-hover: #2563eb;
+      --color-primary-light: #eff6ff;
+      
+      --color-success: #10b981;
+      --color-success-light: #ecfdf5;
+      --color-warning: #f59e0b;
+      --color-warning-light: #fffbeb;
+      --color-danger: #ef4444;
+      --color-danger-light: #fef2f2;
+      
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+      --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+      
+      --transition-fast: 0.15s ease;
+      --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="dark"] {
+      /* Dark Theme Colors */
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-tertiary: #334155;
+      --glass-bg: rgba(30, 41, 59, 0.8);
+      --glass-border: rgba(51, 65, 85, 0.5);
+      
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #64748b;
+      
+      --color-primary: #60a5fa;
+      --color-primary-hover: #3b82f6;
+      --color-primary-light: rgba(59, 130, 246, 0.15);
+      
+      --color-success: #34d399;
+      --color-success-light: rgba(16, 185, 129, 0.15);
+      --color-warning: #fbbf24;
+      --color-warning-light: rgba(245, 158, 11, 0.15);
+      --color-danger: #f87171;
+      --color-danger-light: rgba(239, 68, 68, 0.15);
+    }
+
+    /* -----------------------------------------
+       2. Global Reset & Base Styles
+    ----------------------------------------- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-main);
+      transition: background-color var(--transition-normal), border-color var(--transition-normal);
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+      outline: none;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--text-muted);
+      border-radius: var(--radius-full);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-secondary);
+    }
+
+    /* Utility classes for animations */
+    .fade-in {
+      animation: fadeIn var(--transition-normal) forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* -----------------------------------------
+       3. Layout & Header & Navigation
+    ----------------------------------------- */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 0 1.5rem;
+      height: 70px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: var(--color-primary);
+      letter-spacing: -0.025em;
+    }
+
+    .brand i {
+      stroke-width: 2.5px;
+    }
+
+    nav {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1rem;
+      border-radius: var(--radius-md);
+      font-weight: 500;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      transition: all var(--transition-fast);
+    }
+
+    .nav-link:hover {
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .nav-link.active {
+      background-color: var(--color-primary-light);
+      color: var(--color-primary);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .action-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--text-secondary);
+      border: 1px solid var(--glass-border);
+      background: var(--bg-secondary);
+      transition: all var(--transition-fast);
+    }
+
+    .action-btn:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      transform: translateY(-1px);
+    }
+
+    .badge-count {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      background-color: var(--color-danger);
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 700;
+      width: 18px;
+      height: 18px;
+      border-radius: var(--radius-full);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border: 2px solid var(--bg-secondary);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 5px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding-left: 0.75rem;
+      border-left: 1px solid var(--glass-border);
+    }
+
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      text-align: right;
+    }
+
+    .user-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+    }
+
+    .user-id {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* -----------------------------------------
+       4. Views Container
+    ----------------------------------------- */
+    main {
+      flex: 1;
+      padding: 2rem 1.5rem;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    /* -----------------------------------------
+       5. Dashboard View Styling
+    ----------------------------------------- */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: transparent;
+    }
+
+    .stat-card.lost::after { background: var(--color-danger); }
+    .stat-card.found::after { background: var(--color-primary); }
+    .stat-card.matched::after { background: var(--color-success); }
+    .stat-card.ratio::after { background: var(--color-warning); }
+
+    .stat-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-md);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .stat-card.lost .stat-icon { background: var(--color-danger-light); color: var(--color-danger); }
+    .stat-card.found .stat-icon { background: var(--color-primary-light); color: var(--color-primary); }
+    .stat-card.matched .stat-icon { background: var(--color-success-light); color: var(--color-success); }
+    .stat-card.ratio .stat-icon { background: var(--color-warning-light); color: var(--color-warning); }
+
+    .stat-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-title i {
+      color: var(--color-primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.25rem;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all var(--transition-fast);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary {
+      background-color: var(--color-primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--color-primary-hover);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-secondary);
+      color: var(--text-secondary);
+      border: 1px solid var(--glass-border);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .btn-success {
+      background-color: var(--color-success);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background-color: #059669;
+      transform: translateY(-1px);
+    }
+
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .panel {
+      background: var(--bg-secondary);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .quick-actions {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .action-card {
+      flex: 1;
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      background: var(--bg-primary);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .action-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, var(--color-primary-light), transparent);
+      opacity: 0;
+      z-index: -1;
+      transition: opacity var(--transition-normal);
+    }
+
+    .action-card:hover::before {
+      opacity: 1;
+    }
+
+    .action-card:hover {
+      border-color: var(--color-primary);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .action-card i {
+      font-size: 1.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .action-card.lost i { color: var(--color-danger); }
+    .action-card.found i { color: var(--color-primary); }
+
+    .action-card-title {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .action-card-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* -----------------------------------------
+       6. Items Cards & List Grid
+    ----------------------------------------- */
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .item-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: all var(--transition-normal);
+      position: relative;
+    }
+
+    .item-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--color-primary);
+    }
+
+    .item-img-container {
+      position: relative;
+      width: 100%;
+      height: 180px;
+      background-color: var(--bg-tertiary);
+      overflow: hidden;
+    }
+
+    .item-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .item-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 0.3rem 0.65rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: white;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .item-badge.lost { background-color: var(--color-danger); }
+    .item-badge.found { background-color: var(--color-primary); }
+    .item-badge.returned { background-color: var(--color-success); }
+
+    .item-date-badge {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      padding: 0.25rem 0.5rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.7rem;
+      font-weight: 500;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      color: white;
+    }
+
+    .item-content {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      flex: 1;
+    }
+
+    .item-category {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--color-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .item-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      height: 2.6rem;
+    }
+
+    .item-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--glass-border);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .item-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .item-meta-item i {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* -----------------------------------------
+       7. Matching & Match Cards
+    ----------------------------------------- */
+    .match-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .match-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      position: relative;
+      transition: border-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .match-card:hover {
+      border-color: var(--color-success);
+      transform: scale(1.005);
+    }
+
+    .match-flow {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex: 1;
+    }
+
+    .match-item-brief {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex: 1;
+      background: var(--bg-primary);
+      padding: 0.75rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--glass-border);
+    }
+
+    .match-item-thumb {
+      width: 50px;
+      height: 50px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      background: var(--bg-tertiary);
+    }
+
+    .match-item-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .match-item-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 0.15rem;
+    }
+
+    .match-item-label.lost { color: var(--color-danger); }
+    .match-item-label.found { color: var(--color-primary); }
+
+    .match-item-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .match-score-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 65px;
+      height: 65px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, var(--color-success-light), rgba(16, 185, 129, 0.05));
+      border: 2px dashed var(--color-success);
+      color: var(--color-success);
+      font-weight: 800;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      animation: pulseScore 2s infinite;
+    }
+
+    @keyframes pulseScore {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .match-score-label {
+      font-size: 0.6rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .match-action {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      align-items: flex-end;
+    }
+
+    .match-status-text {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--color-warning);
+    }
+
+    /* -----------------------------------------
+       8. Register Form View Styling
+    ----------------------------------------- */
+    .register-container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .form-tabs {
+      display: flex;
+      border-bottom: 2px solid var(--glass-border);
+      margin-bottom: 1.5rem;
+    }
+
+    .form-tab {
+      flex: 1;
+      text-align: center;
+      padding: 1rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: all var(--transition-fast);
+    }
+
+    .form-tab.active {
+      color: var(--color-primary);
+      border-bottom-color: var(--color-primary);
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      transition: all var(--transition-fast);
+    }
+
+    .form-control:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px var(--color-primary-light);
+      background-color: var(--bg-secondary);
+    }
+
+    .file-dropzone {
+      border: 2px dashed var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      background-color: var(--bg-primary);
+      transition: all var(--transition-normal);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .file-dropzone:hover, .file-dropzone.dragover {
+      border-color: var(--color-primary);
+      background-color: var(--color-primary-light);
+    }
+
+    .file-dropzone i {
+      font-size: 2.25rem;
+      color: var(--text-muted);
+    }
+
+    .preview-container {
+      margin-top: 1rem;
+      position: relative;
+      display: none;
+      width: 100%;
+      max-height: 250px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--glass-border);
+    }
+
+    .preview-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .remove-preview-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(15, 23, 42, 0.75);
+      color: white;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(4px);
+    }
+
+    /* -----------------------------------------
+       9. Search & Filter Bar
+    ----------------------------------------- */
+    .filter-panel {
+      background: var(--bg-secondary);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .search-input-wrapper {
+      flex: 2;
+      min-width: 250px;
+      position: relative;
+    }
+
+    .search-input-wrapper i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+
+    .search-input-wrapper input {
+      padding-left: 2.5rem;
+    }
+
+    .filter-select {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .search-tabs {
+      display: flex;
+      background: var(--bg-tertiary);
+      padding: 0.25rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 1.5rem;
+      width: fit-content;
+    }
+
+    .search-tab-btn {
+      padding: 0.5rem 1.25rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .search-tab-btn.active {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* -----------------------------------------
+       10. Notification Dropdown
+    ----------------------------------------- */
+    .notif-dropdown {
+      position: absolute;
+      top: 80px;
+      right: 20px;
+      width: 380px;
+      max-height: 480px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xl);
+      z-index: 101;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      animation: dropdownFade 0.2s ease forwards;
+    }
+
+    @keyframes dropdownFade {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .notif-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-tertiary);
+    }
+
+    .notif-title {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .notif-clear-all {
+      font-size: 0.8rem;
+      color: var(--color-primary);
+      font-weight: 600;
+    }
+
+    .notif-list {
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .notif-item {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      gap: 0.75rem;
+      cursor: pointer;
+      position: relative;
+      transition: background-color var(--transition-fast);
+    }
+
+    .notif-item:hover {
+      background-color: var(--bg-primary);
+    }
+
+    .notif-item.unread {
+      background-color: var(--color-primary-light);
+    }
+
+    .notif-item.unread::before {
+      content: '';
+      position: absolute;
+      left: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 6px;
+      height: 6px;
+      background-color: var(--color-primary);
+      border-radius: var(--radius-full);
+    }
+
+    .notif-item-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .notif-item-icon.match { background: var(--color-success-light); color: var(--color-success); }
+    .notif-item-icon.new_found { background: var(--color-primary-light); color: var(--color-primary); }
+
+    .notif-item-content {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .notif-item-text {
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    .notif-item-time {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .notif-empty {
+      padding: 3rem 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .notif-empty i {
+      font-size: 2rem;
+    }
+
+    /* -----------------------------------------
+       11. Modals (Auth & Details)
+    ----------------------------------------- */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(15, 23, 42, 0.4);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-container {
+      background: var(--bg-secondary);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 600px;
+      box-shadow: var(--shadow-xl);
+      overflow: hidden;
+      animation: modalSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes modalSlide {
+      from { transform: translateY(20px) scale(0.95); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    .modal-body {
+      padding: 1.5rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--glass-border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      background: var(--bg-tertiary);
+    }
+
+    /* Compare Match View Inside Modal */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .compare-side {
+      background: var(--bg-primary);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .compare-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .compare-title.lost { color: var(--color-danger); }
+    .compare-title.found { color: var(--color-primary); }
+
+    .compare-img {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      background: var(--bg-tertiary);
+    }
+
+    .compare-info-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+    }
+
+    .compare-info-label {
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.15rem;
+    }
+
+    .compare-score-section {
+      text-align: center;
+      padding: 1.25rem;
+      background: var(--color-primary-light);
+      border: 1px solid var(--color-primary);
+      border-radius: var(--radius-md);
+      margin-bottom: 1.5rem;
+    }
+
+    .compare-score-value {
+      font-size: 2.25rem;
+      font-weight: 900;
+      color: var(--color-primary);
+    }
+
+    /* Auth Screen styling */
+    .auth-bg {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, var(--color-primary-light), transparent), var(--bg-primary);
+    }
+
+    .auth-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-xl);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .auth-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .auth-logo {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2.25rem;
+      font-weight: 800;
+      color: var(--color-primary);
+      gap: 0.75rem;
+    }
+
+    .auth-switch {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .auth-switch span {
+      color: var(--color-primary);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* -----------------------------------------
+       12. Confetti Effect Canvas
+    ----------------------------------------- */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2000;
+    }
+
+    /* -----------------------------------------
+       13. Responsive Styles (Mobile Friendly)
+    ----------------------------------------- */
+    @media (max-width: 1024px) {
+      .dashboard-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .dashboard-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      header {
+        padding: 0 1rem;
+        height: 60px;
+      }
+      .brand {
+        font-size: 1.2rem;
+      }
+      .user-profile {
+        padding-left: 0.5rem;
+      }
+      .user-info {
+        display: none;
+      }
+      nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background: var(--bg-secondary);
+        border-top: 1px solid var(--glass-border);
+        justify-content: space-around;
+        padding: 0.5rem 0;
+        z-index: 99;
+      }
+      .nav-link {
+        flex-direction: column;
+        gap: 0.25rem;
+        font-size: 0.75rem;
+        padding: 0.4rem 0.75rem;
+      }
+      .nav-link i {
+        font-size: 1.25rem;
+      }
+      main {
+        padding: 1rem 1rem 5rem 1rem;
+      }
+      .dashboard-grid {
+        gap: 1rem;
+      }
+      .stat-card {
+        padding: 1rem;
+      }
+      .stat-value {
+        font-size: 1.4rem;
+      }
+      .stat-icon {
+        width: 44px;
+        height: 44px;
+      }
+      .match-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+      }
+      .match-flow {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .match-score-badge {
+        margin: 0.5rem auto;
+      }
+      .match-action {
+        align-items: stretch;
+      }
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+      .notif-dropdown {
+        width: 90%;
+        right: 5%;
+        left: 5%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- =========================================
+       1. AUTH SCREEN (Login / Sign Up)
+  ========================================= -->
+  <div id="auth-screen" class="auth-bg">
+    <div class="auth-card fade-in">
+      <div class="auth-header">
+        <div class="auth-logo">
+          <i data-lucide="package-search"></i>
+          <span>Lost & Found</span>
+        </div>
+        <p id="auth-subtitle" class="auth-switch" style="font-size: 1rem;">학교 분실물 자동 매칭 시스템</p>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label">학번</label>
+          <input type="text" class="form-control" id="login-student-id" placeholder="예: 20240101" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">비밀번호</label>
+          <input type="password" class="form-control" id="login-password" placeholder="비밀번호 입력" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 0.5rem; padding: 0.8rem;">로그인</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="signup-form" class="auth-form" style="display: none;" onsubmit="handleSignup(event)">
+        <div class="form-group">
+          <label class="form-label">이름</label>
+          <input type="text" class="form-control" id="signup-name" placeholder="이름 입력" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">학번</label>
+          <input type="text" class="form-control" id="signup-student-id" placeholder="예: 20240101" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">비밀번호</label>
+          <input type="password" class="form-control" id="signup-password" placeholder="비밀번호 설정" required>
+        </div>
+        <button type="submit" class="btn btn-success" style="width: 100%; justify-content: center; margin-top: 0.5rem; padding: 0.8rem;">회원가입</button>
+      </form>
+
+      <div class="auth-switch">
+        <span id="auth-switch-btn" onclick="toggleAuthMode()">아직 계정이 없으신가요? 회원가입</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       2. MAIN APP SCREEN (Header + Content)
+  ========================================= -->
+  <div id="app-screen" style="display: none; flex-direction: column; min-height: 100vh;">
+    
+    <!-- Top Navigation Header -->
+    <header>
+      <div class="brand">
+        <i data-lucide="package-search"></i>
+        <span>Lost & Found</span>
+      </div>
+
+      <nav>
+        <a href="#" class="nav-link active" onclick="switchView('dashboard')">
+          <i data-lucide="layout-dashboard"></i>
+          <span>대시보드</span>
+        </a>
+        <a href="#" class="nav-link" onclick="switchView('search')">
+          <i data-lucide="search"></i>
+          <span>찾아보기</span>
+        </a>
+        <a href="#" class="nav-link" onclick="switchView('register')">
+          <i data-lucide="plus-circle"></i>
+          <span>물건 등록</span>
+        </a>
+        <a href="#" class="nav-link" onclick="switchView('matches')">
+          <i data-lucide="git-compare"></i>
+          <span>매칭 현황</span>
+        </a>
+      </nav>
+
+      <div class="header-actions">
+        <!-- Notification Center Bell -->
+        <button class="action-btn" onclick="toggleNotificationDropdown(event)">
+          <i data-lucide="bell"></i>
+          <span class="badge-count" id="notif-badge" style="display: none;">0</span>
+        </button>
+
+        <!-- Dark Mode Toggle -->
+        <button class="action-btn" onclick="toggleDarkMode()">
+          <i id="theme-icon" data-lucide="moon"></i>
+        </button>
+
+        <!-- User Profile Area -->
+        <div class="user-profile">
+          <div class="user-info">
+            <span class="user-name" id="user-display-name">홍길동</span>
+            <span class="user-id" id="user-display-id">20240101</span>
+          </div>
+          <button class="action-btn" onclick="handleLogout()" title="로그아웃">
+            <i data-lucide="log-out"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Notification Dropdown Menu -->
+      <div class="notif-dropdown" id="notif-dropdown">
+        <div class="notif-header">
+          <span class="notif-title">알림 센터</span>
+          <button class="notif-clear-all" onclick="markAllNotificationsAsRead()">모두 읽음</button>
+        </div>
+        <div class="notif-list" id="notif-list-container">
+          <!-- Notification items dynamically inserted -->
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main>
+      
+      <!-- =========================================
+           2-1. DASHBOARD VIEW
+      ========================================= -->
+      <section id="view-dashboard" class="view-section active fade-in">
+        <!-- Stat Statistics Widgets -->
+        <div class="dashboard-grid">
+          <div class="stat-card lost">
+            <div class="stat-icon"><i data-lucide="help-circle"></i></div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-lost-count">0</span>
+              <span class="stat-label">등록된 분실물</span>
+            </div>
+          </div>
+          <div class="stat-card found">
+            <div class="stat-icon"><i data-lucide="check-circle-2"></i></div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-found-count">0</span>
+              <span class="stat-label">등록된 습득물</span>
+            </div>
+          </div>
+          <div class="stat-card matched">
+            <div class="stat-icon"><i data-lucide="heart-handshake"></i></div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-matched-count">0</span>
+              <span class="stat-label">성공적인 매칭</span>
+            </div>
+          </div>
+          <div class="stat-card ratio">
+            <div class="stat-icon"><i data-lucide="sparkles"></i></div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-match-rate">0%</span>
+              <span class="stat-label">분실물 회수율</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-layout">
+          <!-- Left Panel: My Activities & Quick Actions -->
+          <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <div class="panel">
+              <h3 class="section-title" style="margin-bottom: 1.25rem;">
+                <i data-lucide="navigation"></i> 빠른 물건 등록하기
+              </h3>
+              <div class="quick-actions">
+                <div class="action-card lost" onclick="switchView('register', 'lost')">
+                  <i data-lucide="file-question"></i>
+                  <span class="action-card-title">분실물 등록하기</span>
+                  <span class="action-card-desc">물건을 잃어버렸나요? 특징과 분실 장소를 기재해 찾아보세요.</span>
+                </div>
+                <div class="action-card found" onclick="switchView('register', 'found')">
+                  <i data-lucide="file-check"></i>
+                  <span class="action-card-title">습득물 등록하기</span>
+                  <span class="action-card-desc">물건을 주웠나요? 상세한 정보와 함께 주인을 찾아주세요.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="section-header">
+                <h3 class="section-title">
+                  <i data-lucide="clock"></i> 최근 등록된 물건
+                </h3>
+                <button class="btn btn-secondary" onclick="switchView('search')">전체 보기</button>
+              </div>
+              <div class="items-grid" id="dashboard-recent-grid">
+                <!-- Dynamically generated items -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Panel: Auto Matching Candidates Alert -->
+          <div class="panel" style="display: flex; flex-direction: column; gap: 1rem;">
+            <div class="section-header" style="margin-bottom: 0.5rem;">
+              <h3 class="section-title">
+                <i data-lucide="sparkles" style="color: var(--color-success);"></i> 추천 매칭 후보
+              </h3>
+              <span class="badge-count" id="dashboard-match-badge" style="position: static; border: none; animation: none;">0</span>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+              유사도 점수가 높은 분실물-습득물 매칭 건입니다.
+            </p>
+            <div class="match-list" id="dashboard-match-list" style="flex: 1; overflow-y: auto; max-height: 400px;">
+              <!-- Dynamic matching candidates list -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================
+           2-2. SEARCH & LIST VIEW
+      ========================================= -->
+      <section id="view-search" class="view-section fade-in">
+        <div class="section-header">
+          <h2 class="section-title" style="font-size: 1.5rem;"><i data-lucide="search-code"></i> 학교 분실물 / 습득물 찾아보기</h2>
+        </div>
+
+        <!-- Filter Panel -->
+        <div class="filter-panel">
+          <div class="search-input-wrapper">
+            <i data-lucide="search"></i>
+            <input type="text" class="form-control" id="search-keyword" placeholder="키워드, 장소, 물건 특징 검색..." oninput="filterSearchItems()">
+          </div>
+          
+          <select class="form-control filter-select" id="search-category" onchange="filterSearchItems()">
+            <option value="">모든 종류</option>
+            <option value="전자기기">전자기기</option>
+            <option value="지갑/카드">지갑/카드</option>
+            <option value="의류">의류</option>
+            <option value="학용품">학용품</option>
+            <option value="기타">기타</option>
+          </select>
+
+          <input type="date" class="form-control filter-select" id="search-date" onchange="filterSearchItems()">
+          
+          <button class="btn btn-secondary" onclick="resetFilters()" title="필터 초기화">
+            <i data-lucide="refresh-cw"></i>
+          </button>
+        </div>
+
+        <!-- Lost / Found Segment Tab -->
+        <div class="search-tabs">
+          <button class="search-tab-btn active" id="tab-search-lost" onclick="switchSearchTab('lost')">분실물 목록</button>
+          <button class="search-tab-btn" id="tab-search-found" onclick="switchSearchTab('found')">습득물 목록</button>
+        </div>
+
+        <!-- Dynamic Items Grid -->
+        <div class="items-grid" id="search-items-grid">
+          <!-- Dynamic cards -->
+        </div>
+      </section>
+
+      <!-- =========================================
+           2-3. REGISTER ITEM VIEW
+      ========================================= -->
+      <section id="view-register" class="view-section fade-in">
+        <div class="register-container panel">
+          <div class="form-tabs">
+            <div class="form-tab active" id="tab-reg-lost" onclick="switchRegisterTab('lost')">내가 잃어버렸어요 (분실물 등록)</div>
+            <div class="form-tab" id="tab-reg-found" onclick="switchRegisterTab('found')">내가 주웠어요 (습득물 등록)</div>
+          </div>
+
+          <form id="register-form" onsubmit="handleItemRegistration(event)">
+            <!-- Category -->
+            <div class="form-group">
+              <label class="form-label">물건 종류</label>
+              <select class="form-control" id="reg-category" required>
+                <option value="" disabled selected>선택하세요</option>
+                <option value="전자기기">전자기기</option>
+                <option value="지갑/카드">지갑/카드</option>
+                <option value="의류">의류</option>
+                <option value="학용품">학용품</option>
+                <option value="기타">기타</option>
+              </select>
+            </div>
+
+            <!-- Date -->
+            <div class="form-group">
+              <label class="form-label" id="reg-date-label">분실 날짜</label>
+              <input type="date" class="form-control" id="reg-date" required>
+            </div>
+
+            <!-- Location -->
+            <div class="form-group">
+              <label class="form-label" id="reg-location-label">분실 장소</label>
+              <input type="text" class="form-control" id="reg-location" placeholder="예: 본관 2층 수학실, 급식실 퇴식구 근처" required>
+            </div>
+
+            <!-- Description -->
+            <div class="form-group">
+              <label class="form-label">상세 특징</label>
+              <textarea class="form-control" id="reg-description" rows="4" placeholder="예: 무늬, 케이스 색상, 세부 상표, 이름표 유무 등을 적어주시면 매칭률이 올라갑니다." required></textarea>
+            </div>
+
+            <!-- Image Upload Dropzone -->
+            <div class="form-group">
+              <label class="form-label">물건 사진 업로드</label>
+              <div class="file-dropzone" id="dropzone" onclick="triggerFileInput()">
+                <i data-lucide="image-plus"></i>
+                <span class="form-label" style="margin-bottom:0;">사진 파일을 드래그하여 넣거나 클릭하여 선택하세요</span>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">용량 제한을 위해 사진이 리사이징되어 저장됩니다.</span>
+                <input type="file" id="reg-file-input" accept="image/*" style="display: none;" onchange="handleFileSelect(event)">
+              </div>
+              
+              <!-- Image Preview Container -->
+              <div class="preview-container" id="image-preview-container">
+                <img src="" id="image-preview-img" class="preview-img" alt="미리보기">
+                <button type="button" class="remove-preview-btn" onclick="removeUploadedImage(event)">
+                  <i data-lucide="x"></i>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 0.75rem; margin-top: 1rem;">
+              <i data-lucide="check"></i> 등록 완료
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- =========================================
+           2-4. MATCHES LIST VIEW
+      ========================================= -->
+      <section id="view-matches" class="view-section fade-in">
+        <div class="section-header">
+          <h2 class="section-title" style="font-size: 1.5rem;"><i data-lucide="git-compare"></i> 자동 매칭 매니저</h2>
+        </div>
+        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+          등록된 분실물과 습득물의 카테고리, 날짜, 위치, 상세 설명 키워드를 비교하여 지능적으로 매칭된 리스트입니다.
+        </p>
+
+        <div class="match-list" id="matches-page-list">
+          <!-- Dynamically populated matches -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =========================================
+       3. MATCH DETAIL COMPARE MODAL
+  ========================================= -->
+  <div class="modal-overlay" id="compare-modal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title">매칭 상세 정보 비교</h3>
+        <button class="action-btn" style="border:none; background:none;" onclick="closeModal('compare-modal')">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="compare-score-section">
+          <div class="compare-score-value" id="modal-match-score">85%</div>
+          <div class="compare-score-label">두 물품 간 매칭 유사도</div>
+        </div>
+
+        <div class="compare-grid">
+          <!-- Left side: Lost item -->
+          <div class="compare-side">
+            <span class="compare-title lost"><i data-lucide="file-question"></i> 분실물 (Lost)</span>
+            <img src="" id="modal-lost-img" class="compare-img" alt="분실물">
+            <div class="compare-info-list">
+              <div>
+                <div class="compare-info-label">등록자</div>
+                <div id="modal-lost-user">김민수 (20240101)</div>
+              </div>
+              <div>
+                <div class="compare-info-label">카테고리</div>
+                <div id="modal-lost-category">전자기기</div>
+              </div>
+              <div>
+                <div class="compare-info-label">분실 날짜</div>
+                <div id="modal-lost-date">2026-06-15</div>
+              </div>
+              <div>
+                <div class="compare-info-label">분실 장소</div>
+                <div id="modal-lost-location">체육관 2층 스탠드</div>
+              </div>
+              <div>
+                <div class="compare-info-label">상세 설명</div>
+                <div id="modal-lost-desc">에어팟 프로 2세대 본체와 유닛입니다. 흰색 케이스 장착.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right side: Found item -->
+          <div class="compare-side">
+            <span class="compare-title found"><i data-lucide="file-check"></i> 습득물 (Found)</span>
+            <img src="" id="modal-found-img" class="compare-img" alt="습득물">
+            <div class="compare-info-list">
+              <div>
+                <div class="compare-info-label">습득자</div>
+                <div id="modal-found-user">박지성 (20240103)</div>
+              </div>
+              <div>
+                <div class="compare-info-label">카테고리</div>
+                <div id="modal-found-category">전자기기</div>
+              </div>
+              <div>
+                <div class="compare-info-label">습득 날짜</div>
+                <div id="modal-found-date">2026-06-15</div>
+              </div>
+              <div>
+                <div class="compare-info-label">습득 장소</div>
+                <div id="modal-found-location">체육관 뒤쪽 벤치</div>
+              </div>
+              <div>
+                <div class="compare-info-label">상세 설명</div>
+                <div id="modal-found-desc">흰색 케이스를 끼운 에어팟 프로 이어폰입니다.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" id="modal-match-footer">
+        <!-- Action Buttons dynamically updated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Section -->
+  <script>
+    /* =========================================================================
+       1. GLOBAL STATE & MEMORY STORAGE
+    ========================================================================= */
+    let state = {
+      currentUser: null,
+      currentView: 'dashboard',
+      searchViewTab: 'lost', // 'lost' | 'found'
+      registerViewTab: 'lost', // 'lost' | 'found'
+      uploadedImageBase64: null,
+      users: [],
+      lostItems: [],
+      foundItems: [],
+      matches: [],
+      notifications: []
+    };
+
+    // Category Placeholders
+    const placeholderImages = {
+      "전자기기": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 100 100'><rect width='100' height='100' fill='%233B82F6'/><circle cx='50' cy='50' r='15' fill='none' stroke='white' stroke-width='4'/><rect x='45' y='65' width='10' height='5' fill='white'/><path d='M35 25 h30 v5 h-30 z' fill='white'/><text x='50' y='90' font-family='sans-serif' font-weight='bold' font-size='8' fill='white' text-anchor='middle'>전자기기</text></svg>",
+      "지갑/카드": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23F59E0B'/><rect x='25' y='30' width='50' height='35' rx='3' fill='none' stroke='white' stroke-width='4'/><line x1='25' y1='40' x2='75' y2='40' stroke='white' stroke-width='4'/><circle cx='60' cy='52' r='4' fill='white'/><text x='50' y='90' font-family='sans-serif' font-weight='bold' font-size='8' fill='white' text-anchor='middle'>지갑/카드</text></svg>",
+      "의류": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2310B981'/><path d='M25 30 L35 20 L50 28 L65 20 L75 30 L65 40 L65 75 L35 75 L35 40 Z' fill='none' stroke='white' stroke-width='4'/><text x='50' y='90' font-family='sans-serif' font-weight='bold' font-size='8' fill='white' text-anchor='middle'>의류</text></svg>",
+      "학용품": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23EC4899'/><line x1='30' y1='70' x2='70' y2='30' stroke='white' stroke-width='5' stroke-linecap='round'/><path d='M70 30 L65 25 L75 25 Z' fill='white'/><text x='50' y='90' font-family='sans-serif' font-weight='bold' font-size='8' fill='white' text-anchor='middle'>학용품</text></svg>",
+      "기타": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 100 100'><rect width='100' height='100' fill='%236B7280'/><circle cx='50' cy='50' r='20' fill='none' stroke='white' stroke-width='4'/><text x='50' y='55' font-family='sans-serif' font-weight='bold' font-size='15' fill='white' text-anchor='middle'>?</text><text x='50' y='90' font-family='sans-serif' font-weight='bold' font-size='8' fill='white' text-anchor='middle'>기타</text></svg>"
+    };
+
+    /* =========================================================================
+       2. INTIALIZATION & SEED MOCK DATA
+    ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      // 1. LocalStorage Check & Loading
+      initLocalStorage();
+      
+      // 2. Initialize Lucide Icons
+      lucide.createIcons();
+
+      // 3. Keep Login Session
+      const cachedSession = localStorage.getItem('lost_found_session');
+      if (cachedSession) {
+        state.currentUser = JSON.parse(cachedSession);
+        showAppScreen();
+      } else {
+        showAuthScreen();
+      }
+
+      // 4. File Drag Over effects
+      const dropzone = document.getElementById('dropzone');
+      if (dropzone) {
+        ['dragenter', 'dragover'].forEach(eventName => {
+          dropzone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            dropzone.classList.add('dragover');
+          }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+          dropzone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+          }, false);
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+          const dt = e.dataTransfer;
+          const files = dt.files;
+          if (files.length > 0) {
+            processFile(files[0]);
+          }
+        }, false);
+      }
+    });
+
+    function initLocalStorage() {
+      // Seed Users
+      if (!localStorage.getItem('lost_found_users')) {
+        const sampleUsers = [
+          { user_id: "usr_1", student_id: "20240101", name: "김민수", password: "password123" },
+          { user_id: "usr_2", student_id: "20240102", name: "이영희", password: "password123" },
+          { user_id: "usr_3", student_id: "20240103", name: "박지성", password: "password123" }
+        ];
+        localStorage.setItem('lost_found_users', JSON.stringify(sampleUsers));
+      }
+
+      // Seed Lost Items
+      if (!localStorage.getItem('lost_found_lost_items')) {
+        const sampleLostItems = [
+          {
+            item_id: "lost_1",
+            user_id: "usr_1",
+            category: "전자기기",
+            location: "체육관 2층 스탠드",
+            date: "2026-06-15",
+            description: "에어팟 프로 2세대 본체와 양쪽 유닛입니다. 흰색 실리콘 케이스에 우주인 키링이 매달려 있어요.",
+            image: placeholderImages["전자기기"],
+            status: "lost"
+          },
+          {
+            item_id: "lost_2",
+            user_id: "usr_2",
+            category: "지갑/카드",
+            location: "급식실 식판 퇴식구 테이블",
+            date: "2026-06-16",
+            description: "학생증(이영희)이 전면에 들어가 있는 메이커 검은색 가죽 카드지갑입니다.",
+            image: placeholderImages["지갑/카드"],
+            status: "lost"
+          },
+          {
+            item_id: "lost_3",
+            user_id: "usr_3",
+            category: "의류",
+            location: "운동장 조회대 근처 벤치",
+            date: "2026-06-14",
+            description: "나이키 윈드러너 검은색 바람막이 재킷입니다. 사이즈는 L이며 팔목 안쪽에 보풀이 약간 있습니다.",
+            image: placeholderImages["의류"],
+            status: "lost"
+          }
+        ];
+        localStorage.setItem('lost_found_lost_items', JSON.stringify(sampleLostItems));
+      }
+
+      // Seed Found Items
+      if (!localStorage.getItem('lost_found_found_items')) {
+        const sampleFoundItems = [
+          {
+            item_id: "found_1",
+            user_id: "usr_3",
+            category: "전자기기",
+            location: "체육관 뒤쪽 나무 벤치 밑",
+            date: "2026-06-15",
+            description: "흰색 케이스를 씌운 에어팟 프로 2세대를 주웠습니다. 장난감 열쇠고리가 끼워져 있어요.",
+            image: placeholderImages["전자기기"],
+            status: "found"
+          },
+          {
+            item_id: "found_2",
+            user_id: "usr_1",
+            category: "지갑/카드",
+            location: "급식실 중앙 기둥 탁자 아래",
+            date: "2026-06-16",
+            description: "학생증을 보관할 수 있는 짙은 갈색(또는 검정) 지갑을 찾았습니다.",
+            image: placeholderImages["지갑/카드"],
+            status: "found"
+          },
+          {
+            item_id: "found_3",
+            user_id: "usr_2",
+            category: "학용품",
+            location: "본관 2층 수학과 교실 교탁 위",
+            date: "2026-06-15",
+            description: "실리콘 캡이 꼽혀있는 흰색 애플 펜슬 2세대 필기구를 습득했습니다.",
+            image: placeholderImages["학용품"],
+            status: "found"
+          }
+        ];
+        localStorage.setItem('lost_found_found_items', JSON.stringify(sampleFoundItems));
+      }
+
+      // Load DB records into state memory
+      loadMemoryState();
+      
+      // Perform automated matching initially
+      runAllMatchesLogic();
+    }
+
+    function loadMemoryState() {
+      state.users = JSON.parse(localStorage.getItem('lost_found_users') || '[]');
+      state.lostItems = JSON.parse(localStorage.getItem('lost_found_lost_items') || '[]');
+      state.foundItems = JSON.parse(localStorage.getItem('lost_found_found_items') || '[]');
+      state.matches = JSON.parse(localStorage.getItem('lost_found_matches') || '[]');
+      state.notifications = JSON.parse(localStorage.getItem('lost_found_notifications') || '[]');
+    }
+
+    function saveMemoryToLocalStorage() {
+      localStorage.setItem('lost_found_lost_items', JSON.stringify(state.lostItems));
+      localStorage.setItem('lost_found_found_items', JSON.stringify(state.foundItems));
+      localStorage.setItem('lost_found_matches', JSON.stringify(state.matches));
+      localStorage.setItem('lost_found_notifications', JSON.stringify(state.notifications));
+    }
+
+    /* =========================================================================
+       3. MATCHING ALGORITHM (Similarity Calculation)
+    ========================================================================= */
+    function runAllMatchesLogic() {
+      let isChanged = false;
+      const losts = state.lostItems.filter(item => item.status === 'lost');
+      const founds = state.foundItems.filter(item => item.status === 'found');
+
+      losts.forEach(lost => {
+        founds.forEach(found => {
+          // Check if match already exists
+          const exists = state.matches.find(m => m.lost_item_id === lost.item_id && m.found_item_id === found.item_id);
+          
+          if (!exists) {
+            const similarity = calculateSimilarity(lost, found);
+            if (similarity >= 60) {
+              const newMatch = {
+                match_id: "match_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+                lost_item_id: lost.item_id,
+                found_item_id: found.item_id,
+                similarity_score: similarity,
+                status: 'pending' // pending -> accepted -> completed
+              };
+              state.matches.push(newMatch);
+              isChanged = true;
+
+              // Generate Notifications for the users involved
+              createNotification(lost.user_id, 'match', `[${lost.category}] 매칭 후보(${similarity}%)가 탐지되었습니다.`, newMatch.match_id);
+              if (lost.user_id !== found.user_id) {
+                createNotification(found.user_id, 'match', `[${found.category}] 습득물과 매칭되는 분실물(${similarity}%)이 있습니다.`, newMatch.match_id);
+              }
+            }
+          }
+        });
+      });
+
+      if (isChanged) {
+        saveMemoryToLocalStorage();
+      }
+    }
+
+    function calculateSimilarity(lost, found) {
+      // 1. 카테고리 비교 (30점)
+      let categoryScore = 0;
+      if (lost.category === found.category) {
+        categoryScore = 30;
+      } else {
+        return 0; // 카테고리 다르면 매칭 후보 탈락
+      }
+
+      // 2. 날짜 비교 (20점)
+      let dateScore = 0;
+      const lostDate = new Date(lost.date);
+      const foundDate = new Date(found.date);
+      const diffTime = foundDate - lostDate;
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      // 습득일이 분실일보다 너무 빠른 경우는 오류 (-2일 초과로 앞서는 경우 제외)
+      if (diffDays < -2) {
+        return 0;
+      }
+      
+      const absDiff = Math.abs(diffDays);
+      if (absDiff <= 1) dateScore = 20;
+      else if (absDiff <= 3) dateScore = 15;
+      else if (absDiff <= 7) dateScore = 10;
+      else if (absDiff <= 14) dateScore = 5;
+      else dateScore = 0;
+
+      // 3. 장소 비교 (25점)
+      let locationScore = 0;
+      const lostLoc = lost.location.trim().toLowerCase();
+      const foundLoc = found.location.trim().toLowerCase();
+      
+      const lostLocTokens = lostLoc.split(/\s+/).filter(t => t.length > 1);
+      const foundLocTokens = foundLoc.split(/\s+/).filter(t => t.length > 1);
+      
+      let matchLocCount = 0;
+      lostLocTokens.forEach(t => {
+        if (foundLoc.includes(t)) matchLocCount++;
+      });
+      
+      if (lostLoc === foundLoc) {
+        locationScore = 25;
+      } else if (matchLocCount > 0) {
+        locationScore = Math.min(25, 10 + matchLocCount * 7);
+      } else if (lostLoc.includes(foundLoc) || foundLoc.includes(lostLoc)) {
+        locationScore = 18;
+      }
+
+      // 4. 상세 특징 비교 (25점)
+      let descScore = 0;
+      const lostDesc = lost.description.trim().toLowerCase();
+      const foundDesc = found.description.trim().toLowerCase();
+      
+      const cleanText = (text) => {
+        return text.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "")
+                   .split(/\s+/)
+                   .map(word => word.replace(/(은|는|이|가|을|를|에|에서|의|으로|로|하고|와|과)$/, ""))
+                   .filter(word => word.length > 1);
+      };
+      
+      const lostWords = cleanText(lostDesc);
+      const foundWords = cleanText(foundDesc);
+      
+      let matchDescCount = 0;
+      const uniqueLostWords = [...new Set(lostWords)];
+      uniqueLostWords.forEach(w => {
+        if (foundDesc.includes(w)) matchDescCount++;
+      });
+      
+      if (uniqueLostWords.length > 0) {
+        const ratio = matchDescCount / uniqueLostWords.length;
+        descScore = Math.round(ratio * 25);
+      }
+
+      return categoryScore + dateScore + locationScore + descScore;
+    }
+
+    function createNotification(userId, type, message, relatedMatchId = null) {
+      const newNotif = {
+        notification_id: "notif_" + Date.now() + "_" + Math.floor(Math.random() * 100),
+        user_id: userId,
+        type: type,
+        message: message,
+        created_at: new Date().toISOString(),
+        is_read: false,
+        related_match_id: relatedMatchId
+      };
+      state.notifications.unshift(newNotif);
+    }
+
+    /* =========================================================================
+       4. AUTHENTICATION & LOGIN LOGIC
+    ========================================================================= */
+    function toggleAuthMode() {
+      const loginForm = document.getElementById('login-form');
+      const signupForm = document.getElementById('signup-form');
+      const btn = document.getElementById('auth-switch-btn');
+      const subtitle = document.getElementById('auth-subtitle');
+
+      if (loginForm.style.display === 'none') {
+        loginForm.style.display = 'block';
+        signupForm.style.display = 'none';
+        btn.textContent = '아직 계정이 없으신가요? 회원가입';
+        subtitle.textContent = '학교 분실물 자동 매칭 시스템';
+      } else {
+        loginForm.style.display = 'none';
+        signupForm.style.display = 'block';
+        btn.textContent = '이미 계정이 있으신가요? 로그인';
+        subtitle.textContent = 'Lost & Found 회원가입';
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const studentId = document.getElementById('login-student-id').value.trim();
+      const password = document.getElementById('login-password').value.trim();
+
+      const user = state.users.find(u => u.student_id === studentId && u.password === password);
+
+      if (user) {
+        state.currentUser = user;
+        localStorage.setItem('lost_found_session', JSON.stringify(user));
+        showAppScreen();
+        // Clear login form
+        document.getElementById('login-student-id').value = '';
+        document.getElementById('login-password').value = '';
+      } else {
+        alert('학번 또는 비밀번호가 올바르지 않습니다.');
+      }
+    }
+
+    function handleSignup(e) {
+      e.preventDefault();
+      const name = document.getElementById('signup-name').value.trim();
+      const studentId = document.getElementById('signup-student-id').value.trim();
+      const password = document.getElementById('signup-password').value.trim();
+
+      if (state.users.some(u => u.student_id === studentId)) {
+        alert('이미 등록된 학번입니다.');
+        return;
+      }
+
+      const newUser = {
+        user_id: "usr_" + Date.now(),
+        student_id: studentId,
+        name: name,
+        password: password
+      };
+
+      state.users.push(newUser);
+      localStorage.setItem('lost_found_users', JSON.stringify(state.users));
+      alert('회원가입이 완료되었습니다. 로그인해 주세요.');
+      
+      toggleAuthMode();
+      document.getElementById('login-student-id').value = studentId;
+    }
+
+    function handleLogout() {
+      if (confirm('로그아웃 하시겠습니까?')) {
+        state.currentUser = null;
+        localStorage.removeItem('lost_found_session');
+        showAuthScreen();
+      }
+    }
+
+    function showAuthScreen() {
+      document.getElementById('auth-screen').style.display = 'flex';
+      document.getElementById('app-screen').style.display = 'none';
+    }
+
+    function showAppScreen() {
+      document.getElementById('auth-screen').style.display = 'none';
+      document.getElementById('app-screen').style.display = 'flex';
+      
+      // Update User details in UI
+      document.getElementById('user-display-name').textContent = state.currentUser.name;
+      document.getElementById('user-display-id').textContent = state.currentUser.student_id;
+      
+      // Refresh views
+      loadMemoryState();
+      runAllMatchesLogic();
+      updateDashboardData();
+      renderNotifications();
+      renderSearchList();
+      renderMatchesList();
+    }
+
+    /* =========================================================================
+       5. NAVIGATION & SPA ROUTER
+    ========================================================================= */
+    function switchView(viewName, optSubTab = null) {
+      state.currentView = viewName;
+      
+      // Close dropdowns/modals
+      document.getElementById('notif-dropdown').style.display = 'none';
+
+      // Update Nav Link Active Class
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+      });
+
+      // Find Nav Link
+      const matchingLink = Array.from(document.querySelectorAll('.nav-link')).find(link => 
+        link.getAttribute('onclick').includes(`'${viewName}'`)
+      );
+      if (matchingLink) matchingLink.classList.add('active');
+
+      // Update Sections
+      document.querySelectorAll('.view-section').forEach(section => {
+        section.classList.remove('active');
+      });
+      document.getElementById(`view-${viewName}`).classList.add('active');
+
+      // Trigger specifics
+      if (viewName === 'dashboard') {
+        updateDashboardData();
+      } else if (viewName === 'search') {
+        if (optSubTab) switchSearchTab(optSubTab);
+        renderSearchList();
+      } else if (viewName === 'register') {
+        resetRegisterForm();
+        if (optSubTab) switchRegisterTab(optSubTab);
+      } else if (viewName === 'matches') {
+        renderMatchesList();
+      }
+
+      // Re-trigger Icons
+      lucide.createIcons();
+    }
+
+    /* =========================================================================
+       6. DASHBOARD LOGIC
+    ========================================================================= */
+    function updateDashboardData() {
+      // Counts
+      const totalLost = state.lostItems.length;
+      const totalFound = state.foundItems.length;
+      const successfulMatches = state.matches.filter(m => m.status === 'completed').length;
+      
+      // Calculate Match Recovery Rate
+      let rate = 0;
+      if (totalLost > 0) {
+        rate = Math.round((successfulMatches / totalLost) * 100);
+      }
+
+      // DOM Updates
+      document.getElementById('stat-lost-count').textContent = totalLost;
+      document.getElementById('stat-found-count').textContent = totalFound;
+      document.getElementById('stat-matched-count').textContent = successfulMatches;
+      document.getElementById('stat-match-rate').textContent = rate + "%";
+
+      // Render Dashboard Recent Items (Latest 4 items mixed)
+      const allItems = [
+        ...state.lostItems.map(i => ({...i, type: 'lost'})),
+        ...state.foundItems.map(i => ({...i, type: 'found'}))
+      ].sort((a, b) => b.item_id.localeCompare(a.item_id)); // Sort by ID descending (newest first)
+
+      const recentGrid = document.getElementById('dashboard-recent-grid');
+      recentGrid.innerHTML = '';
+      
+      const sliceItems = allItems.slice(0, 4);
+      if (sliceItems.length === 0) {
+        recentGrid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 2rem;">최근 등록된 물건이 없습니다.</div>`;
+      } else {
+        sliceItems.forEach(item => {
+          recentGrid.appendChild(createItemCard(item));
+        });
+      }
+
+      // Render Match Candidates in Dashboard (Score >= 70, pending)
+      const dashboardMatchList = document.getElementById('dashboard-match-list');
+      const badge = document.getElementById('dashboard-match-badge');
+      dashboardMatchList.innerHTML = '';
+
+      const pendingMatches = state.matches.filter(m => m.status === 'pending')
+        .sort((a,b) => b.similarity_score - a.similarity_score);
+      
+      badge.textContent = pendingMatches.length;
+
+      if (pendingMatches.length === 0) {
+        dashboardMatchList.innerHTML = `
+          <div class="notif-empty" style="padding: 1.5rem 0;">
+            <i data-lucide="sparkles"></i>
+            <span>현재 추천 매칭이 없습니다.</span>
+          </div>`;
+      } else {
+        pendingMatches.slice(0, 5).forEach(match => {
+          const lost = state.lostItems.find(i => i.item_id === match.lost_item_id);
+          const found = state.foundItems.find(i => i.item_id === match.found_item_id);
+          if (lost && found) {
+            const card = document.createElement('div');
+            card.className = 'match-card';
+            card.style.padding = '0.75rem';
+            card.style.gap = '0.75rem';
+            card.innerHTML = `
+              <div class="match-flow" style="gap: 0.5rem; flex-wrap: wrap;">
+                <div class="match-item-brief" style="padding: 0.4rem; gap: 0.5rem;">
+                  <img src="${lost.image}" class="match-item-thumb" style="width: 32px; height: 32px;">
+                  <div class="match-item-info">
+                    <span class="match-item-title" style="font-size:0.75rem;">${lost.description}</span>
+                  </div>
+                </div>
+                <div class="match-score-badge" style="width: 44px; height: 44px; font-size: 0.85rem; border-width: 1px;">
+                  ${match.similarity_score}%
+                </div>
+                <div class="match-item-brief" style="padding: 0.4rem; gap: 0.5rem;">
+                  <img src="${found.image}" class="match-item-thumb" style="width: 32px; height: 32px;">
+                  <div class="match-item-info">
+                    <span class="match-item-title" style="font-size:0.75rem;">${found.description}</span>
+                  </div>
+                </div>
+              </div>
+              <button class="btn btn-secondary" style="padding: 0.4rem 0.75rem; font-size: 0.75rem; flex-shrink: 0;" onclick="openCompareModal('${match.match_id}')">
+                비교
+              </button>
+            `;
+            dashboardMatchList.appendChild(card);
+          }
+        });
+      }
+      lucide.createIcons();
+    }
+
+    /* =========================================================================
+       7. CARDS RENDER UTILITIES
+    ========================================================================= */
+    function createItemCard(item) {
+      const card = document.createElement('div');
+      card.className = 'item-card';
+
+      const typeLabel = item.type === 'lost' ? '분실물' : '습득물';
+      const badgeClass = item.status === 'returned' ? 'returned' : item.type;
+      const displayStatus = item.status === 'returned' ? '수령 완료' : typeLabel;
+
+      card.innerHTML = `
+        <div class="item-img-container">
+          <img src="${item.image || placeholderImages[item.category]}" class="item-img" alt="${item.category}">
+          <span class="item-badge ${badgeClass}">${displayStatus}</span>
+          <span class="item-date-badge">${item.date}</span>
+        </div>
+        <div class="item-content">
+          <span class="item-category">${item.category}</span>
+          <h4 class="item-title">${item.description.split('\n')[0]}</h4>
+          <p class="item-desc">${item.description}</p>
+          <div class="item-meta">
+            <div class="item-meta-item">
+              <i data-lucide="map-pin"></i>
+              <span>${item.location}</span>
+            </div>
+            <div class="item-meta-item">
+              <i data-lucide="user"></i>
+              <span>${item.user_id === state.currentUser.user_id ? '나의 등록글' : '다른 학생'}</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      card.addEventListener('click', () => {
+        // Find if this item has any match
+        const matching = state.matches.find(m => m.lost_item_id === item.item_id || m.found_item_id === item.item_id);
+        if (matching) {
+          openCompareModal(matching.match_id);
+        } else {
+          alert(`[${typeLabel}] ${item.category}\n날짜: ${item.date}\n장소: ${item.location}\n내용: ${item.description}`);
+        }
+      });
+
+      return card;
+    }
+
+    /* =========================================================================
+       8. REGISTER FLOW (Form & Image Processing)
+    ========================================================================= */
+    function switchRegisterTab(type) {
+      state.registerViewTab = type;
+      const tabLost = document.getElementById('tab-reg-lost');
+      const tabFound = document.getElementById('tab-reg-found');
+      
+      const dateLabel = document.getElementById('reg-date-label');
+      const locationLabel = document.getElementById('reg-location-label');
+      const locationInput = document.getElementById('reg-location');
+
+      if (type === 'lost') {
+        tabLost.classList.add('active');
+        tabFound.classList.remove('active');
+        dateLabel.textContent = '분실 날짜';
+        locationLabel.textContent = '분실 장소';
+        locationInput.placeholder = '예: 체육관 2층 스탠드, 2학년 3반 교실 뒤편';
+      } else {
+        tabLost.classList.remove('active');
+        tabFound.classList.add('active');
+        dateLabel.textContent = '습득 날짜';
+        locationLabel.textContent = '습득 장소';
+        locationInput.placeholder = '예: 운동장 조회대 밑, 본관 1층 보건실 앞 복도';
+      }
+    }
+
+    function triggerFileInput() {
+      document.getElementById('reg-file-input').click();
+    }
+
+    function handleFileSelect(e) {
+      const files = e.target.files;
+      if (files.length > 0) {
+        processFile(files[0]);
+      }
+    }
+
+    // Process image file and compress it using Canvas to fit into localStorage (Max 120KB)
+    function processFile(file) {
+      if (!file.type.startsWith('image/')) {
+        alert('이미지 파일만 업로드할 수 있습니다.');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+          
+          // Max Size 400px to maintain quality and minimal storage footprint
+          const MAX_WIDTH = 400;
+          const MAX_HEIGHT = 300;
+
+          if (width > height) {
+            if (width > MAX_WIDTH) {
+              height *= MAX_WIDTH / width;
+              width = MAX_WIDTH;
+            }
+          } else {
+            if (height > MAX_HEIGHT) {
+              width *= MAX_HEIGHT / height;
+              height = MAX_HEIGHT;
+            }
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          // Convert to jpeg with 0.7 quality factor
+          const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+          
+          state.uploadedImageBase64 = compressedBase64;
+          
+          // Show Preview
+          const previewContainer = document.getElementById('image-preview-container');
+          const previewImg = document.getElementById('image-preview-img');
+          previewImg.src = compressedBase64;
+          previewContainer.style.display = 'block';
+          
+          // Hide Dropzone instruction
+          document.getElementById('dropzone').style.display = 'none';
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeUploadedImage(e) {
+      e.stopPropagation();
+      state.uploadedImageBase64 = null;
+      document.getElementById('image-preview-container').style.display = 'none';
+      document.getElementById('dropzone').style.display = 'flex';
+      document.getElementById('reg-file-input').value = '';
+    }
+
+    function resetRegisterForm() {
+      document.getElementById('register-form').reset();
+      state.uploadedImageBase64 = null;
+      document.getElementById('image-preview-container').style.display = 'none';
+      document.getElementById('dropzone').style.display = 'flex';
+      document.getElementById('reg-file-input').value = '';
+      
+      // Default to today
+      const today = new Date().toISOString().substring(0, 10);
+      document.getElementById('reg-date').value = today;
+    }
+
+    function handleItemRegistration(e) {
+      e.preventDefault();
+      
+      const category = document.getElementById('reg-category').value;
+      const date = document.getElementById('reg-date').value;
+      const location = document.getElementById('reg-location').value.trim();
+      const description = document.getElementById('reg-description').value.trim();
+      const image = state.uploadedImageBase64 || placeholderImages[category];
+
+      const isLost = state.registerViewTab === 'lost';
+      const newItem = {
+        item_id: (isLost ? "lost_" : "found_") + Date.now(),
+        user_id: state.currentUser.user_id,
+        category: category,
+        location: location,
+        date: date,
+        description: description,
+        image: image,
+        status: isLost ? 'lost' : 'found'
+      };
+
+      if (isLost) {
+        state.lostItems.unshift(newItem);
+      } else {
+        state.foundItems.unshift(newItem);
+      }
+
+      saveMemoryToLocalStorage();
+      
+      // Run Match Logic right after upload
+      runAllMatchesLogic();
+
+      alert(`${isLost ? '분실물' : '습득물'} 등록이 완료되었습니다. 자동으로 매칭 조사를 실행합니다.`);
+      
+      // Redirect to dashboard
+      switchView('dashboard');
+    }
+
+    /* =========================================================================
+       9. SEARCH & FILTERING FUNCTIONS
+    ========================================================================= */
+    function switchSearchTab(tabType) {
+      state.searchViewTab = tabType;
+      const tabLost = document.getElementById('tab-search-lost');
+      const tabFound = document.getElementById('tab-search-found');
+
+      if (tabType === 'lost') {
+        tabLost.classList.add('active');
+        tabFound.classList.remove('active');
+      } else {
+        tabLost.classList.remove('active');
+        tabFound.classList.add('active');
+      }
+      renderSearchList();
+    }
+
+    function resetFilters() {
+      document.getElementById('search-keyword').value = '';
+      document.getElementById('search-category').value = '';
+      document.getElementById('search-date').value = '';
+      renderSearchList();
+    }
+
+    function filterSearchItems() {
+      renderSearchList();
+    }
+
+    function renderSearchList() {
+      const keyword = document.getElementById('search-keyword').value.trim().toLowerCase();
+      const category = document.getElementById('search-category').value;
+      const date = document.getElementById('search-date').value;
+      
+      const grid = document.getElementById('search-items-grid');
+      grid.innerHTML = '';
+
+      // Target array
+      const items = state.searchViewTab === 'lost' ? state.lostItems : state.foundItems;
+
+      const filtered = items.filter(item => {
+        // Keyword match
+        const descMatch = item.description.toLowerCase().includes(keyword);
+        const locMatch = item.location.toLowerCase().includes(keyword);
+        const keywordFilter = keyword === '' || descMatch || locMatch;
+
+        // Category Match
+        const categoryFilter = category === '' || item.category === category;
+
+        // Date Match
+        const dateFilter = date === '' || item.date === date;
+
+        return keywordFilter && categoryFilter && dateFilter;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 3rem;">조건에 맞는 등록 내역이 없습니다.</div>`;
+      } else {
+        filtered.forEach(item => {
+          grid.appendChild(createItemCard({...item, type: state.searchViewTab}));
+        });
+      }
+      lucide.createIcons();
+    }
+
+    /* =========================================================================
+       10. MATCHES VIEW & DETAIL COMPARISON
+    ========================================================================= */
+    function renderMatchesList() {
+      const matchesPageList = document.getElementById('matches-page-list');
+      matchesPageList.innerHTML = '';
+
+      // Matches where currentUser owns either lost_item or found_item
+      const myMatches = state.matches.filter(match => {
+        const lost = state.lostItems.find(i => i.item_id === match.lost_item_id);
+        const found = state.foundItems.find(i => i.item_id === match.found_item_id);
+        
+        if (!lost || !found) return false;
+        
+        return lost.user_id === state.currentUser.user_id || found.user_id === state.currentUser.user_id;
+      });
+
+      if (myMatches.length === 0) {
+        matchesPageList.innerHTML = `
+          <div class="panel text-center" style="padding: 4rem 1.5rem; text-align: center; color: var(--text-muted);">
+            <i data-lucide="git-compare" style="font-size: 3rem; margin-bottom: 1rem; color: var(--text-muted);"></i>
+            <h3>아직 매칭된 건이 없습니다.</h3>
+            <p style="font-size: 0.9rem; margin-top: 0.5rem;">새로운 분실물이나 습득물을 등록하면 매칭 시스템이 작동합니다.</p>
+          </div>`;
+      } else {
+        myMatches.forEach(match => {
+          const lost = state.lostItems.find(i => i.item_id === match.lost_item_id);
+          const found = state.foundItems.find(i => i.item_id === match.found_item_id);
+          
+          if (lost && found) {
+            const card = document.createElement('div');
+            card.className = 'match-card';
+            
+            // Score Color Badge styling
+            let scoreColor = 'var(--color-success)';
+            if (match.similarity_score < 75) scoreColor = 'var(--color-warning)';
+            
+            const isCompleted = match.status === 'completed';
+            const statusLabel = isCompleted ? '수령 완료' : '매칭 성공 (대기중)';
+            const statusClass = isCompleted ? 'style="color: var(--color-success)"' : 'style="color: var(--color-warning)"';
+
+            card.innerHTML = `
+              <div class="match-flow">
+                <div class="match-item-brief">
+                  <img src="${lost.image}" class="match-item-thumb">
+                  <div class="match-item-info">
+                    <span class="match-item-label lost">분실물</span>
+                    <span class="match-item-title">${lost.description}</span>
+                  </div>
+                </div>
+
+                <div class="match-score-badge" style="border-color: ${scoreColor}; color: ${scoreColor};">
+                  ${match.similarity_score}%
+                  <span class="match-score-label">유사도</span>
+                </div>
+
+                <div class="match-item-brief">
+                  <img src="${found.image}" class="match-item-thumb">
+                  <div class="match-item-info">
+                    <span class="match-item-label found">습득물</span>
+                    <span class="match-item-title">${found.description}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="match-action">
+                <span class="match-status-text" ${statusClass}>${statusLabel}</span>
+                <button class="btn btn-secondary" style="padding: 0.5rem 1rem;" onclick="openCompareModal('${match.match_id}')">
+                  비교 & 상세
+                </button>
+              </div>
+            `;
+            matchesPageList.appendChild(card);
+          }
+        });
+      }
+      lucide.createIcons();
+    }
+
+    function openCompareModal(matchId) {
+      const match = state.matches.find(m => m.match_id === matchId);
+      if (!match) return;
+
+      const lost = state.lostItems.find(i => i.item_id === match.lost_item_id);
+      const found = state.foundItems.find(i => i.item_id === match.found_item_id);
+
+      if (!lost || !found) return;
+
+      // Populate user names
+      const lostOwner = state.users.find(u => u.user_id === lost.user_id);
+      const foundFinder = state.users.find(u => u.user_id === found.user_id);
+
+      // Score
+      document.getElementById('modal-match-score').textContent = match.similarity_score + "%";
+      
+      // Lost side
+      document.getElementById('modal-lost-img').src = lost.image;
+      document.getElementById('modal-lost-user').textContent = lostOwner ? `${lostOwner.name} (${lostOwner.student_id})` : '비회원';
+      document.getElementById('modal-lost-category').textContent = lost.category;
+      document.getElementById('modal-lost-date').textContent = lost.date;
+      document.getElementById('modal-lost-location').textContent = lost.location;
+      document.getElementById('modal-lost-desc').textContent = lost.description;
+
+      // Found side
+      document.getElementById('modal-found-img').src = found.image;
+      document.getElementById('modal-found-user').textContent = foundFinder ? `${foundFinder.name} (${foundFinder.student_id})` : '비회원';
+      document.getElementById('modal-found-category').textContent = found.category;
+      document.getElementById('modal-found-date').textContent = found.date;
+      document.getElementById('modal-found-location').textContent = found.location;
+      document.getElementById('modal-found-desc').textContent = found.description;
+
+      // Dynamic Footer Actions
+      const footer = document.getElementById('modal-match-footer');
+      footer.innerHTML = '';
+
+      const isOwner = lost.user_id === state.currentUser.user_id;
+      const isFinder = found.user_id === state.currentUser.user_id;
+
+      if (match.status === 'completed') {
+        footer.innerHTML = `<span style="font-weight:600; color: var(--color-success);">수령이 완료된 건입니다. (행정실 인도 완료)</span>`;
+      } else {
+        if (isOwner) {
+          // If current user is the owner of the lost item
+          footer.innerHTML = `
+            <button class="btn btn-secondary" onclick="closeModal('compare-modal')">닫기</button>
+            <button class="btn btn-success" onclick="completeMatch('${match.match_id}')">
+              <i data-lucide="check-circle-2"></i> 내 물건이 맞습니다 (수령 확인)
+            </button>
+          `;
+        } else if (isFinder) {
+          // If current user is the finder
+          footer.innerHTML = `
+            <button class="btn btn-secondary" onclick="closeModal('compare-modal')">닫기</button>
+            <span style="font-size:0.85rem; color: var(--text-secondary); display:flex; align-items:center;">
+              분실 학생의 확인을 대기 중입니다.
+            </span>
+          `;
+        } else {
+          footer.innerHTML = `<button class="btn btn-secondary" onclick="closeModal('compare-modal')">닫기</button>`;
+        }
+      }
+
+      openModal('compare-modal');
+      lucide.createIcons();
+    }
+
+    function openModal(modalId) {
+      document.getElementById(modalId).classList.add('active');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('active');
+    }
+
+    function completeMatch(matchId) {
+      if (confirm('물건을 행정실 또는 상대방으로부터 안전하게 수령하셨나요?\n수령 완료 시 이 매칭은 성공으로 완료 처리됩니다.')) {
+        const match = state.matches.find(m => m.match_id === matchId);
+        if (match) {
+          match.status = 'completed';
+          
+          // Also set the items to returned/completed status
+          const lost = state.lostItems.find(i => i.item_id === match.lost_item_id);
+          const found = state.foundItems.find(i => i.item_id === match.found_item_id);
+          
+          if (lost) lost.status = 'returned';
+          if (found) found.status = 'returned';
+
+          saveMemoryToLocalStorage();
+          closeModal('compare-modal');
+          
+          // Trigger particle celebration
+          startConfetti();
+          
+          // Reload
+          showAppScreen();
+        }
+      }
+    }
+
+    /* =========================================================================
+       11. NOTIFICATION CENTER LOGIC
+    ========================================================================= */
+    function toggleNotificationDropdown(e) {
+      e.stopPropagation();
+      const dropdown = document.getElementById('notif-dropdown');
+      if (dropdown.style.display === 'flex') {
+        dropdown.style.display = 'none';
+      } else {
+        dropdown.style.display = 'flex';
+        renderNotifications();
+      }
+    }
+
+    // Close notifications on body click
+    document.addEventListener('click', (e) => {
+      const dropdown = document.getElementById('notif-dropdown');
+      if (dropdown && !dropdown.contains(e.target) && !e.target.closest('.action-btn')) {
+        dropdown.style.display = 'none';
+      }
+    });
+
+    function renderNotifications() {
+      const listContainer = document.getElementById('notif-list-container');
+      const badge = document.getElementById('notif-badge');
+      
+      listContainer.innerHTML = '';
+      
+      // Filter for currentUser
+      const myNotifs = state.notifications.filter(n => n.user_id === state.currentUser.user_id);
+      const unreadCount = myNotifs.filter(n => !n.is_read).length;
+
+      // Update badge
+      if (unreadCount > 0) {
+        badge.textContent = unreadCount;
+        badge.style.display = 'flex';
+      } else {
+        badge.style.display = 'none';
+      }
+
+      if (myNotifs.length === 0) {
+        listContainer.innerHTML = `
+          <div class="notif-empty">
+            <i data-lucide="bell-off"></i>
+            <span>도도한 침묵... 새로운 알림이 없습니다.</span>
+          </div>`;
+      } else {
+        myNotifs.forEach(notif => {
+          const item = document.createElement('div');
+          item.className = `notif-item ${notif.is_read ? '' : 'unread'}`;
+          
+          // Icon mapping
+          let icon = 'git-compare';
+          let iconClass = 'match';
+          if (notif.type === 'new_found') {
+            icon = 'sparkles';
+            iconClass = 'new_found';
+          }
+
+          // Format relative time (very simple mock)
+          const time = new Date(notif.created_at);
+          const timeStr = time.toLocaleDateString() + " " + time.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+          item.innerHTML = `
+            <div class="notif-item-icon ${iconClass}">
+              <i data-lucide="${icon}"></i>
+            </div>
+            <div class="notif-item-content">
+              <span class="notif-item-text">${notif.message}</span>
+              <span class="notif-item-time">${timeStr}</span>
+            </div>
+          `;
+
+          item.addEventListener('click', () => {
+            // Mark as read
+            notif.is_read = true;
+            saveMemoryToLocalStorage();
+            renderNotifications();
+
+            // Redirect if relatedMatchId exists
+            if (notif.related_match_id) {
+              switchView('matches');
+              openCompareModal(notif.related_match_id);
+            }
+          });
+
+          listContainer.appendChild(item);
+        });
+      }
+      lucide.createIcons();
+    }
+
+    function markAllNotificationsAsRead() {
+      state.notifications.forEach(n => {
+        if (n.user_id === state.currentUser.user_id) {
+          n.is_read = true;
+        }
+      });
+      saveMemoryToLocalStorage();
+      renderNotifications();
+    }
+
+    /* =========================================================================
+       12. THEME CONTROLLER (Dark / Light Mode)
+    ========================================================================= */
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      const themeIcon = document.getElementById('theme-icon');
+      
+      if (html.getAttribute('data-theme') === 'light') {
+        html.setAttribute('data-theme', 'dark');
+        themeIcon.setAttribute('data-lucide', 'sun');
+        localStorage.setItem('lost_found_theme', 'dark');
+      } else {
+        html.setAttribute('data-theme', 'light');
+        themeIcon.setAttribute('data-lucide', 'moon');
+        localStorage.setItem('lost_found_theme', 'light');
+      }
+      lucide.createIcons();
+    }
+
+    // Set initial theme on load
+    const savedTheme = localStorage.getItem('lost_found_theme');
+    if (savedTheme) {
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      // Wait for icon load to sync
+      window.addEventListener('DOMContentLoaded', () => {
+        const themeIcon = document.getElementById('theme-icon');
+        if (themeIcon) {
+          themeIcon.setAttribute('data-lucide', savedTheme === 'dark' ? 'sun' : 'moon');
+          lucide.createIcons();
+        }
+      });
+    }
+
+    /* =========================================================================
+       13. CELEBRATION CONFETTI ANIMATION ENGINE
+    ========================================================================= */
+    let confettiActive = false;
+    let confettiParticles = [];
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeConfettiCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfettiCanvas);
+
+    class ConfettiParticle {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * -canvas.height - 20;
+        this.size = Math.random() * 8 + 6;
+        this.color = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4'][Math.floor(Math.random() * 6)];
+        this.speedY = Math.random() * 3 + 4;
+        this.speedX = Math.random() * 2 - 1;
+        this.rotation = Math.random() * 360;
+        this.rotationSpeed = Math.random() * 4 - 2;
+      }
+      update() {
+        this.y += this.speedY;
+        this.x += this.speedX;
+        this.rotation += this.rotationSpeed;
+      }
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rotation * Math.PI / 180);
+        ctx.fillStyle = this.color;
+        ctx.fillRect(-this.size/2, -this.size/2, this.size, this.size);
+        ctx.restore();
+      }
+    }
+
+    function startConfetti() {
+      resizeConfettiCanvas();
+      confettiParticles = [];
+      for(let i=0; i<150; i++) {
+        confettiParticles.push(new ConfettiParticle());
+      }
+      if (!confettiActive) {
+        confettiActive = true;
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      if (!confettiActive) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      let alive = false;
+      confettiParticles.forEach(p => {
+        p.update();
+        p.draw();
+        if (p.y < canvas.height) {
+          alive = true;
+        }
+      });
+
+      if (alive) {
+        requestAnimationFrame(animateConfetti);
+      } else {
+        confettiActive = false;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+  </script>
+</body>
+</html>
